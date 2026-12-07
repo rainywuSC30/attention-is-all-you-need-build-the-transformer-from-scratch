@@ -442,8 +442,38 @@ def apply_log_softmax_over_vocab(logits):
     # TODO: Convert decoder logits (B, T, V) into log probabilities over the vocabulary axis.
     return torch.log_softmax(logits, axis=-1)
 
-# Step 51 - run_transformer_forward (not yet solved)
-# TODO: implement
+# Step 51 - run_transformer_forward
+def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
+    # model_params keys: src_embedding, tgt_embedding, encoder_layers, decoder_layers, output_projection
+    # TODO: embed src with src_embedding and tgt with tgt_embedding, add PE, build masks,
+    #       run encoder/decoder, project to log probs.
+    
+
+    # 1. encoder
+    src_embedding_weights = model_params['src_embedding']
+    d_model = src_embedding_weights.shape[-1]
+    src_len = src_ids.shape[1]
+    src_embedding = src_embedding_weights[src_ids]
+    scaled_emd = scale_embeddings_by_sqrt_d_model(src_embedding, d_model)
+    pos_emd = build_sinusoidal_positional_encoding(src_len, d_model)
+    src_input = add_positional_encoding_to_embeddings(scaled_emd, pos_emd)
+    src_pad_mask = build_padding_mask(src_ids, pad_id)
+    encoder_out = stack_encoder_layers(src_input, model_params['encoder_layers'], num_heads, src_pad_mask)
+
+    # 2. decoder
+    tgt_embedding_weights = model_params['tgt_embedding']
+    tgt_embedding = tgt_embedding_weights[tgt_ids]
+    tgt_len = tgt_ids.shape[1]
+    scaled_emd = scale_embeddings_by_sqrt_d_model(tgt_embedding, d_model)
+    pos_emd = build_sinusoidal_positional_encoding(tgt_len, d_model)
+    tgt_input = add_positional_encoding_to_embeddings(scaled_emd, pos_emd)
+    tgt_pad_mask = build_padding_mask(tgt_ids, pad_id)
+    tgt_causal_mask = build_causal_mask(tgt_len)
+    tgt_mask = combine_padding_and_causal_masks(tgt_pad_mask, tgt_causal_mask)
+    decoder_out = stack_decoder_layers(tgt_input, encoder_out, model_params['decoder_layers'], num_heads, src_pad_mask, tgt_mask)
+    out = apply_final_output_projection(decoder_out, model_params['output_projection'])
+    out_softmax = apply_log_softmax_over_vocab(out)
+    return out_softmax
 
 # Step 52 - init_encoder_layer_parameters (not yet solved)
 # TODO: implement
