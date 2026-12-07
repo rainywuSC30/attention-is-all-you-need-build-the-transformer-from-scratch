@@ -117,7 +117,7 @@ import torch
 def add_positional_encoding_to_embeddings(embedded_batch, positional_encoding):
     # TODO: add the first L rows of positional_encoding to embedded_batch and return the sum.
     L = embedded_batch.shape[1]
-    return embedded_batch + positional_encoding[None, :L, :]
+    return embedded_batch + positional_encoding[:L].unsqueeze(0)
 
 # Step 14 - build_padding_mask (not yet solved)
 # TODO: implement
