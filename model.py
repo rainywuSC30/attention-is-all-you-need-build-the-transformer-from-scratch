@@ -173,8 +173,9 @@ import torch
 
 def softmax_attention_weights(masked_scores):
     # TODO: softmax over the last axis, zeroing rows that are entirely -inf
-    weights = torch.exp(masked_scores) / torch.sum(torch.exp(masked_scores), dim=-1, keepdim=True)
-    return torch.nan_to_num(weights, nan=0.0)
+    full_masked = torch.isneginf(masked_scores).all(dim=-1,keepdim=True)
+    safe_mask = masked_scores.masked_fill(full_masked, 0.0)
+    return torch.softmax(safe_mask, axis=-1).masked_fill(full_masked, 0.0)
 
 # Step 21 - apply_attention_weights_to_values (not yet solved)
 # TODO: implement
