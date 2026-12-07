@@ -303,8 +303,13 @@ def compute_layer_norm_mean_and_variance(x):
     var, mean = torch.var_mean(x, dim=-1, correction=0, keepdim=True)
     return mean, var
 
-# Step 36 - normalize_and_scale_with_gamma_beta (not yet solved)
-# TODO: implement
+# Step 36 - normalize_and_scale_with_gamma_beta
+import torch
+
+def normalize_and_scale_with_gamma_beta(x, gamma, beta, eps=1e-5):
+    # TODO: standardize x along the last axis then apply gamma and beta affine transform
+    mean, variance = compute_layer_norm_mean_and_variance(x)
+    return gamma * (x - mean) / torch.sqrt(variance + eps) + beta
 
 # Step 37 - apply_residual_add_and_norm (not yet solved)
 # TODO: implement
