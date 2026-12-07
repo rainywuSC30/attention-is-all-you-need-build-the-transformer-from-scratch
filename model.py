@@ -349,6 +349,7 @@ def assemble_encoder_layer(x, layer_params, num_heads, src_mask):
 
 # Step 42 - stack_encoder_layers
 def stack_encoder_layers(x, encoder_layer_params_list, num_heads, src_mask):
+    # TODO: sequentially apply each encoder layer to the running hidden state and return the final tensor.
     out = x
     for params in encoder_layer_params_list:
         out = assemble_encoder_layer(out, params, num_heads, src_mask)
