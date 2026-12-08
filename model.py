@@ -475,8 +475,27 @@ def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
     out_softmax = apply_log_softmax_over_vocab(out)
     return out_softmax
 
-# Step 52 - init_encoder_layer_parameters (not yet solved)
-# TODO: implement
+# Step 52 - init_encoder_layer_parameters
+import torch
+
+
+def init_encoder_layer_parameters(d_model, num_heads, d_ff):
+    """Return a dict of leaf tensors with requires_grad=True for one encoder layer."""
+    options = {'dtype': torch.float32, 'requires_grad': True}
+    return {
+        'w_q': torch.normal(mean=0, std=d_model**-0.5, size=(d_model, d_model),**options),
+        'w_k': torch.normal(mean=0, std=d_model**-0.5, size=(d_model, d_model),**options),
+        'w_v': torch.normal(mean=0, std=d_model**-0.5, size=(d_model, d_model),**options),
+        'w_o': torch.normal(mean=0, std=d_model**-0.5, size=(d_model, d_model),**options),
+        'w1': torch.normal(mean=0, std=d_model**-0.5, size=(d_model, d_ff), **options),
+        'w2': torch.normal(mean=0, std=d_model**-0.5, size=(d_ff, d_model), **options),
+        'b1': torch.zeros(d_ff, **options),
+        'b2': torch.zeros(d_model, **options),
+        "attn_gamma": torch.ones(d_model, **options),
+        "attn_beta": torch.zeros(d_model, **options),
+        "ffn_gamma": torch.ones(d_model, **options),
+        "ffn_beta": torch.zeros(d_model, **options)
+    }
 
 # Step 53 - init_decoder_layer_parameters (not yet solved)
 # TODO: implement
