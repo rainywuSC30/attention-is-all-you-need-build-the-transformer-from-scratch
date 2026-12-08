@@ -719,8 +719,23 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     avg_loss_over_non_pad = average_loss_over_non_pad_tokens(kl_loss, tgt_batch, config['pad_id'])
     return avg_loss_over_non_pad
 
-# Step 72 - run_training_step_with_backprop (not yet solved)
-# TODO: implement
+# Step 72 - run_training_step_with_backprop
+import torch
+
+def run_training_step_with_backprop(src_batch, tgt_batch, parameter_list, model_params, optimizer_state, step_number, config):
+    """Run one training iteration: zero grads, forward, backward, Noam LR, Adam step.
+
+    Returns the scalar loss value for the step as a Python float.
+    """
+    # 清掉上一批的梯度 → 用当前批算 loss → backward() → Adam 更新参数
+    # TODO: zero grads, compute loss, backward, look up Noam LR, apply Adam step
+    d_model, warmup_steps = config['d_model'], config['warmup_steps']
+    zero_all_parameter_gradients(parameter_list)
+    loss = compute_batch_training_loss(src_batch, tgt_batch, model_params, config)
+    loss.backward()
+    lr = compute_noam_learning_rate(step_number, d_model, warmup_steps)
+    apply_adam_step_to_all_parameters(parameter_list, optimizer_state, lr)
+    return loss.item()
 
 # Step 73 - run_training_loop_for_steps (not yet solved)
 # TODO: implement
