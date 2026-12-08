@@ -609,8 +609,16 @@ def average_loss_over_non_pad_tokens(total_loss, gold_token_ids, pad_id):
     non_pad_tokens = torch.sum(gold_token_ids != pad_id)
     return total_loss / non_pad_tokens if non_pad_tokens > 0 else total_loss
 
-# Step 63 - compute_token_accuracy_ignoring_pad (not yet solved)
-# TODO: implement
+# Step 63 - compute_token_accuracy_ignoring_pad
+import torch
+
+def compute_token_accuracy_ignoring_pad(log_probabilities, gold_token_ids, pad_id):
+    # TODO: argmax over vocab, compare to gold, average over non-pad positions only
+    seleted_tokens = torch.argmax(log_probabilities, dim=-1)
+    non_pad_tokens = torch.sum(gold_token_ids != pad_id)
+    if non_pad_tokens == 0: return torch.tensor(0)
+    right_choice = torch.sum((seleted_tokens == gold_token_ids) & (seleted_tokens != pad_id))
+    return right_choice / non_pad_tokens
 
 # Step 64 - initialize_adam_optimizer_state (not yet solved)
 # TODO: implement
