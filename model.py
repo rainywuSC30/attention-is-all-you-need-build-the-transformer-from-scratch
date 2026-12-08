@@ -598,7 +598,7 @@ import torch
 def compute_label_smoothed_kl_loss(log_probabilities, smoothed_distribution):
     """Return the summed KL loss over all (batch, time, vocab) entries."""
     # TODO: combine log_probabilities with the smoothed target distribution into a scalar loss
-    res = -torch.sum(smoothed_distribution * log_probabilities)
+    res = -1 * torch.sum(smoothed_distribution * log_probabilities)
     return res + 0.0
 
 # Step 62 - average_loss_over_non_pad_tokens (not yet solved)
