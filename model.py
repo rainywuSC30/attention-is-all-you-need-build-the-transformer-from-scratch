@@ -524,8 +524,20 @@ def init_decoder_layer_parameters(d_model, num_heads, d_ff):
         'ffn_beta': torch.zeros(d_model, **options)
     }
 
-# Step 54 - init_embedding_and_projection_parameters (not yet solved)
-# TODO: implement
+# Step 54 - init_embedding_and_projection_parameters
+import torch
+
+def init_embedding_and_projection_parameters(vocab_size, d_model, tie_weights=True):
+    """Allocate src/tgt embeddings and output projection (optionally tied)."""
+    # TODO: allocate three (vocab_size, d_model) tensors with requires_grad=True
+    options = {'dtype': torch.float32, 'requires_grad': True}
+    params = {}
+    params['src_embedding'] = torch.normal(mean=0.0, std=d_model**-0.5, size=(vocab_size, d_model), **options)
+    params['tgt_embedding'] = torch.normal(mean=0.0, std=d_model**-0.5, size=(vocab_size, d_model), **options)
+    if not tie_weights:
+       params['output_projection'] = torch.normal(mean=0.0, std=d_model**-0.5, size=(vocab_size, d_model), **options) 
+    else:params['output_projection'] = params['tgt_embedding']
+    return params
 
 # Step 55 - collect_model_parameters_into_list (not yet solved)
 # TODO: implement
