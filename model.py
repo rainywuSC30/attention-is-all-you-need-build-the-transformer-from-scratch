@@ -801,6 +801,15 @@ def mark_finished_beams(token_ids, finished_flags, end_token_id):
     is_finished = token_ids == end_token_id
     return finished_flags | is_finished
 
-# Step 80 - select_best_finished_beam (not yet solved)
-# TODO: implement
+# Step 80 - select_best_finished_beam
+def select_best_finished_beam(finished_sequences, finished_scores, alpha):
+    # TODO: return the finished beam with the highest length-penalized score
+    lp = torch.tensor([compute_length_penalty(len(seq), alpha) for seq in finished_sequences])
+    finished_scores = torch.as_tensor(finished_scores)
+    lp_scores = finished_scores / lp
+    best = torch.argmax(lp_scores)
+    return {
+        'sequence': finished_sequences[best],
+        'score': lp_scores[best]
+    }
 
